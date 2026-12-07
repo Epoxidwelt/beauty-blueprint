@@ -1389,3 +1389,111 @@ h1.reveal.in,h2.reveal.in{filter:blur(0);}
   .finder-teaser--light .finder-teaser-inner{flex-direction:column;align-items:flex-start;gap:1.4rem;}
   .finder-teaser--light .btn-primary{width:100%;}
 }
+
+/* ===========================================================================
+   Apple-Design-Prinzipien: sofortige Rückmeldung, Material, Bewegung, Bedienungshilfen
+   =========================================================================== */
+
+/* Typografie: optische Größen; Laufweite je Größe (große Titel enger, Zwischentitel weniger) */
+body{font-optical-sizing:auto;}
+h2{letter-spacing:-0.028em;}
+
+/* 1. Rückmeldung schon beim Drücken (eigene scale-Eigenschaft, stört vorhandene transforms nicht) */
+a,button,input,label{touch-action:manipulation;}
+.btn,.chip,.finder-option,.nav-cta,.way,.bento-tile,.teaser-card,.service-card,.finder-back,.finder-close,.hero-finder-link,.quote-stage button{
+  -webkit-tap-highlight-color:transparent;
+}
+.btn{transition:transform .3s var(--ease),scale .12s ease-out,background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),box-shadow .3s var(--ease);}
+.chip,.finder-option,.nav-cta,.way,.bento-tile,.teaser-card,.service-card,.finder-back,.finder-close,.hero-finder-link{
+  transition:transform .3s var(--ease),scale .12s ease-out,background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),box-shadow .3s var(--ease);
+}
+.btn:active,.chip:active,.nav-cta:active,.hero-finder-link:active{scale:.96;}
+.finder-option:active,.way:active,.bento-tile:active,.teaser-card:active,.service-card:active{scale:.98;}
+.finder-back:active,.finder-close:active{scale:.9;}
+.faq-question:active{background:var(--gray-light);}
+
+/* Fortschrittsbalken per transform statt width */
+.progress-bar{width:100%;transform:scaleX(0);transform-origin:left;transition:none;}
+
+/* Einblenden zügiger — Inhalt soll nicht auf sich warten lassen */
+.reveal{transition:opacity .55s var(--ease),transform .55s var(--ease);}
+
+/* 2. Material: weiche Scrollkante statt harter Trennlinie */
+.site-header{border-bottom-color:transparent;}
+.site-header::after{
+  content:'';position:absolute;left:0;right:0;top:100%;height:18px;pointer-events:none;
+  background:linear-gradient(rgba(18,16,14,0.07),transparent);opacity:0;transition:opacity .25s var(--ease);
+}
+.site-header.scrolled::after{opacity:1;}
+.site-header.scrolled{box-shadow:none;}
+
+/* 3. Selbsttest-Dialog: Bewegung steuert script.js (Feder), Abdunkelung folgt demselben Wert */
+.finder-overlay{
+  --scrim:0;
+  background:rgba(20,19,18,calc(0.5 * var(--scrim)));
+  -webkit-backdrop-filter:blur(calc(8px * var(--scrim)));backdrop-filter:blur(calc(8px * var(--scrim)));
+}
+.finder-overlay.is-closing{pointer-events:none;}
+.finder-modal{animation:none;border-radius:var(--radius-lg);overscroll-behavior:contain;will-change:transform;}
+.finder-head{border-bottom-color:transparent;box-shadow:0 10px 14px -14px rgba(18,16,14,0.25);}
+@media (max-width:640px){
+  .finder-overlay{align-items:flex-end;padding:0;}
+  .finder-modal{
+    width:100%;max-height:92vh;max-height:92dvh;position:relative;
+    border-radius:var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom:env(safe-area-inset-bottom);
+  }
+  /* weißer Überstand, damit beim Hochziehen über den Anschlag keine Lücke entsteht */
+  .finder-overlay::after{content:'';position:fixed;left:0;right:0;top:100%;height:30vh;background:var(--white);}
+  .finder-head{touch-action:none;cursor:grab;padding-top:1.5rem;}
+  .finder-head::before{
+    content:'';position:absolute;top:.55rem;left:50%;width:38px;height:5px;margin-left:-19px;
+    border-radius:3px;background:rgba(18,16,14,0.18);
+  }
+  .finder-back,.finder-close{width:40px;height:40px;}
+}
+
+/* 4. Handy-Menü: Abdunkelung, Kreuz zum Schließen */
+.nav-scrim{
+  position:fixed;inset:0;z-index:890;background:rgba(20,19,18,0.32);
+  opacity:0;pointer-events:none;transition:opacity .35s var(--ease);
+}
+.nav-scrim.open{opacity:1;pointer-events:auto;}
+.nav-toggle{position:relative;z-index:2;width:44px;height:44px;padding:0 5px;}
+.nav-toggle.open span:nth-child(1){transform:translateY(6.5px) rotate(45deg);}
+.nav-toggle.open span:nth-child(2){opacity:0;}
+.nav-toggle.open span:nth-child(3){transform:translateY(-6.5px) rotate(-45deg);}
+@media (max-width:980px){
+  .main-nav{touch-action:pan-y;visibility:hidden;transition:transform .35s var(--ease),visibility 0s linear .35s;}
+  .main-nav.open{visibility:visible;transition:transform .35s var(--ease),visibility 0s;}
+}
+@media (min-width:981px){.nav-scrim{display:none;}}
+
+/* 5. FAQ: wächst auf die echte Höhe und lässt sich mitten in der Bewegung umkehren */
+.faq-answer{display:grid;grid-template-rows:0fr;max-height:none;visibility:hidden;transition:grid-template-rows .3s var(--ease),visibility 0s linear .3s;}
+.faq-answer p{min-height:0;overflow:hidden;padding-bottom:0;transition:padding-bottom .3s var(--ease);}
+.faq-item.open .faq-answer{grid-template-rows:1fr;max-height:none;visibility:visible;transition:grid-template-rows .3s var(--ease),visibility 0s;}
+.faq-item.open .faq-answer p{padding-bottom:1.3rem;}
+
+/* 6. Bedienungshilfen */
+@media (prefers-reduced-motion:reduce){
+  /* kein Gleiten und Federn — kurze Überblendungen bleiben als Rückmeldung */
+  .reveal,.reveal-grid > *{transform:none !important;transition:opacity .2s ease !important;}
+  .nav-scrim{transition:opacity .2s ease !important;}
+  .btn:active,.chip:active,.nav-cta:active,.hero-finder-link:active,.finder-option:active,.way:active,.bento-tile:active,.teaser-card:active,.service-card:active{scale:1;opacity:.75;}
+}
+@media (prefers-reduced-transparency:reduce){
+  .site-header,.site-header.scrolled,.quickbar,.price-tools,.local-nav{background:var(--white);-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .finder-overlay{-webkit-backdrop-filter:none;backdrop-filter:none;}
+}
+@media (prefers-contrast:more){
+  .site-header,.site-header.scrolled,.quickbar,.price-tools,.local-nav{background:var(--white);border-bottom:1px solid var(--black);}
+  .quickbar{border-top:1px solid var(--black);}
+  .btn-ghost,.chip{border-color:currentColor;}
+  p,.muted{color:var(--black);}
+  .finder-teaser p,.treatment-cta:not(.treatment-cta--light) p,.showcase-row.on-dark p,.herren-hero p,.finder-treatment-card p,.bento-tile p{color:#fff;}
+}
+
+/* Klebende Leisten direkt unter der Kopfleiste (Höhe liefert script.js) */
+.price-tools{top:var(--header-h,90px);}
+.local-nav{top:var(--header-h,90px);}

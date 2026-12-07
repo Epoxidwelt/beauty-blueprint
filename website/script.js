@@ -1,30 +1,264 @@
 document.getElementById('year').textContent = new Date().getFullYear();
 
+// ---------------------------------------------------------------------------
+// Bewegung nach Apple-Prinzipien: Federn statt fester Dauern. Eine Feder startet immer beim
+// aktuellen Wert, nimmt die Geschwindigkeit mit und lässt sich jederzeit umlenken.
+// damping 1 = ohne Überschwingen, < 1 nur nach einer Geste mit Schwung. response in Sekunden.
+// ---------------------------------------------------------------------------
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function createSpring(initial, onUpdate) {
+  let x = initial, v = 0, target = initial, frame = 0, last = 0;
+  let stiffness = 0, friction = 0, precision = 0.5, onRest = null;
+
+  function stop() { if (frame) cancelAnimationFrame(frame); frame = 0; }
+  function finish() {
+    stop();
+    x = target; v = 0;
+    onUpdate(x);
+    const done = onRest; onRest = null;
+    if (done) done();
+  }
+  function tick(now) {
+    let dt = Math.min((now - last) / 1000, 0.064);
+    last = now;
+    while (dt > 0) {
+      const h = Math.min(dt, 1 / 240);
+      v += (-stiffness * (x - target) - friction * v) * h;
+      x += v * h;
+      dt -= h;
+    }
+    if (Math.abs(x - target) < precision && Math.abs(v) < precision * 10) { finish(); return; }
+    onUpdate(x);
+    frame = requestAnimationFrame(tick);
+  }
+  return {
+    get value() { return x; },
+    set(value) { stop(); onRest = null; x = target = value; v = 0; onUpdate(x); },
+    stop() { stop(); onRest = null; },
+    to(next, opts) {
+      const o = opts || {};
+      const response = o.response || 0.35;
+      const damping = o.damping === undefined ? 1 : o.damping;
+      stiffness = Math.pow((2 * Math.PI) / response, 2);
+      friction = (4 * Math.PI * damping) / response;
+      precision = o.precision || 0.5;
+      target = next;
+      onRest = o.onRest || null;
+      if (o.velocity !== undefined) v = o.velocity;
+      if (document.hidden) { finish(); return; } // im Hintergrund-Tab läuft keine Animation
+      stop();
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  };
+}
+
+// Wo käme eine Wischbewegung zur Ruhe? (Abbremsen wie beim Scrollen)
+const projectMomentum = (velocity) => (velocity / 1000) * 0.998 / (1 - 0.998);
+// Weicher Anschlag: je weiter über die Grenze, desto weniger folgt das Element
+const rubberband = (over, dim) => (over * dim * 0.55) / (dim + 0.55 * Math.abs(over));
+
+// Der gemeinsame Dialog von Selbsttest und Eignungscheck. Am Handy ein Blatt von unten, das man
+// mit dem Finger wieder herunterziehen kann; am Rechner wächst er aus dem angeklickten Knopf.
+const finderSheet = (function () {
+  const overlay = document.getElementById('finderOverlay');
+  if (!overlay) return { open() {}, close() {} };
+  const modal = overlay.querySelector('.finder-modal');
+  const head = overlay.querySelector('.finder-head');
+  const asSheet = window.matchMedia('(max-width: 640px)');
+  let isOpen = false;
+  let mode = 'dialog'; // 'sheet' | 'dialog' | 'fade'
+
+  // p: 0 = geschlossen, 1 = offen. Hintergrund und Fenster folgen demselben Wert.
+  function paint(p) {
+    const shown = Math.max(0, Math.min(1, p));
+    overlay.style.setProperty('--scrim', shown.toFixed(3));
+    if (mode === 'sheet') {
+      const height = modal.offsetHeight || window.innerHeight;
+      modal.style.transform = 'translate3d(0,' + ((1 - p) * height).toFixed(1) + 'px,0)';
+      modal.style.opacity = '';
+      modal.style.filter = '';
+    } else if (mode === 'dialog') {
+      modal.style.transform = p === 1 ? '' : 'scale(' + (0.92 + 0.08 * p).toFixed(4) + ')';
+      modal.style.opacity = shown.toFixed(3);
+      modal.style.filter = shown > 0.995 ? '' : 'blur(' + ((1 - shown) * 8).toFixed(2) + 'px)';
+    } else {
+      modal.style.transform = '';
+      modal.style.filter = '';
+      modal.style.opacity = shown.toFixed(3);
+    }
+  }
+  const spring = createSpring(0, paint);
+
+  function chooseMode() {
+    mode = reducedMotion.matches ? 'fade' : (asSheet.matches ? 'sheet' : 'dialog');
+  }
+
+  function open(trigger) {
+    const wasHidden = overlay.hidden;
+    isOpen = true;
+    overlay.classList.remove('is-closing');
+    overlay.hidden = false;
+    chooseMode();
+    if (wasHidden) {
+      modal.scrollTop = 0;
+      modal.style.transform = '';
+      const from = trigger && trigger.getBoundingClientRect ? trigger.getBoundingClientRect() : null;
+      if (from && from.width && mode === 'dialog') {
+        const box = modal.getBoundingClientRect();
+        modal.style.transformOrigin =
+          (from.left + from.width / 2 - box.left) + 'px ' + (from.top + from.height / 2 - box.top) + 'px';
+      } else {
+        modal.style.transformOrigin = '';
+      }
+      spring.set(0);
+    }
+    spring.to(1, { response: mode === 'fade' ? 0.2 : 0.38, precision: 0.002 });
+  }
+
+  // Schließen läuft denselben Weg zurück; währenddessen ist die Seite darunter schon bedienbar.
+  function close(opts) {
+    if (!isOpen) return;
+    isOpen = false;
+    overlay.classList.add('is-closing');
+    const o = opts || {};
+    spring.to(0, {
+      response: mode === 'fade' ? 0.18 : 0.3,
+      damping: 1,
+      velocity: o.velocity,
+      precision: 0.002,
+      onRest() { overlay.hidden = true; overlay.classList.remove('is-closing'); }
+    });
+  }
+
+  // Ziehen am Kopf des Blatts: folgt dem Finger 1:1, Schwung entscheidet über Zu oder Offen.
+  let drag = null;
+  head.addEventListener('pointerdown', (e) => {
+    if (!asSheet.matches || reducedMotion.matches || !e.isPrimary) return;
+    if (e.target.closest('button')) return;
+    spring.stop(); // mitten in der Bewegung greifbar
+    mode = 'sheet';
+    const height = modal.offsetHeight;
+    drag = {
+      id: e.pointerId, startY: e.clientY, height: height,
+      base: (1 - spring.value) * height, active: false,
+      samples: [{ y: e.clientY, t: e.timeStamp }]
+    };
+    try { head.setPointerCapture(e.pointerId); } catch (err) { /* ohne Capture weiter */ }
+  });
+  head.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dy = e.clientY - drag.startY;
+    drag.samples.push({ y: e.clientY, t: e.timeStamp });
+    while (drag.samples.length > 2 && e.timeStamp - drag.samples[0].t > 100) drag.samples.shift();
+    if (!drag.active && Math.abs(dy) < 10) return;
+    drag.active = true;
+    let offset = drag.base + dy;
+    if (offset < 0) offset = rubberband(offset, drag.height);
+    spring.set(1 - offset / drag.height);
+  });
+  function release(e) {
+    if (!drag || e.pointerId !== drag.id) return;
+    const d = drag;
+    drag = null;
+    const first = d.samples[0];
+    const lastSample = d.samples[d.samples.length - 1];
+    const dt = (lastSample.t - first.t) / 1000;
+    const stale = e.timeStamp - lastSample.t > 80; // Finger stand zuletzt still
+    const vy = dt > 0 && !stale ? (lastSample.y - first.y) / dt : 0; // px/s
+    const offset = (1 - spring.value) * d.height;
+    const velocity = -vy / d.height;
+    if (d.active && e.type !== 'pointercancel' && offset + projectMomentum(vy) > d.height * 0.5) {
+      document.getElementById('finderClose').click(); // gleicher Weg wie der Schließen-Knopf
+      spring.to(0, { response: 0.3, velocity: velocity, precision: 0.002,
+        onRest() { overlay.hidden = true; overlay.classList.remove('is-closing'); } });
+    } else {
+      spring.to(1, { response: 0.3, damping: d.active ? 0.8 : 1, velocity: velocity, precision: 0.002 });
+    }
+  }
+  head.addEventListener('pointerup', release);
+  head.addEventListener('pointercancel', release);
+
+  return { open: open, close: close };
+})();
+
+// :active (Druck-Rückmeldung) greift auf iOS nur, wenn ein Touch-Listener existiert
+document.addEventListener('touchstart', () => {}, { passive: true });
+
+
 // progress bar + header state
 const progressBar = document.getElementById('progressBar');
 const header = document.getElementById('siteHeader');
 function onScroll(){
   const scrollTop = window.scrollY;
   const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-  progressBar.style.width = (docHeight > 0 ? (scrollTop / docHeight) * 100 : 0) + '%';
+  progressBar.style.transform = 'scaleX(' + (docHeight > 0 ? Math.min(scrollTop / docHeight, 1) : 0) + ')';
   header.classList.toggle('scrolled', scrollTop > 40);
 }
 document.addEventListener('scroll', onScroll, { passive: true });
 onScroll();
 
-// mobile nav
+// Klebende Leisten (Preissuche, Seitennavigation) sitzen immer genau unter der Kopfleiste
+if ('ResizeObserver' in window) {
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--header-h', header.offsetHeight + 'px');
+  }).observe(header, { box: 'border-box' });
+}
+
+// mobile nav — fährt von rechts herein und geht denselben Weg wieder hinaus
 const navToggle = document.getElementById('navToggle');
 const mainNav = document.getElementById('mainNav');
-navToggle.addEventListener('click', () => {
-  const isOpen = mainNav.classList.toggle('open');
-  navToggle.setAttribute('aria-expanded', String(isOpen));
+const navScrim = document.createElement('div');
+navScrim.className = 'nav-scrim';
+document.body.appendChild(navScrim);
+
+function setNav(open) {
+  mainNav.style.transition = '';
+  mainNav.style.transform = '';
+  navScrim.style.opacity = '';
+  mainNav.classList.toggle('open', open);
+  navScrim.classList.toggle('open', open);
+  navToggle.classList.toggle('open', open);
+  navToggle.setAttribute('aria-expanded', String(open));
+  navToggle.setAttribute('aria-label', open ? 'Menü schließen' : 'Menü öffnen');
+}
+navToggle.addEventListener('click', () => setNav(!mainNav.classList.contains('open')));
+navScrim.addEventListener('click', () => setNav(false));
+mainNav.querySelectorAll('a').forEach(a => a.addEventListener('click', () => setNav(false)));
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && mainNav.classList.contains('open')) { setNav(false); navToggle.focus(); }
 });
-mainNav.querySelectorAll('a').forEach(a => {
-  a.addEventListener('click', () => {
-    mainNav.classList.remove('open');
-    navToggle.setAttribute('aria-expanded', 'false');
-  });
+
+let navSwipe = null;
+mainNav.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'mouse' || !mainNav.classList.contains('open')) return;
+  navSwipe = { x: e.clientX, y: e.clientY, t: e.timeStamp, active: false, dx: 0 };
 });
+mainNav.addEventListener('pointermove', (e) => {
+  if (!navSwipe) return;
+  const dx = e.clientX - navSwipe.x;
+  if (!navSwipe.active) {
+    if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - navSwipe.y)) return;
+    navSwipe.active = true;
+    mainNav.style.transition = 'none';
+  }
+  const width = mainNav.offsetWidth;
+  navSwipe.dx = dx < 0 ? rubberband(dx, width) : dx;
+  mainNav.style.transform = 'translateX(' + navSwipe.dx + 'px)';
+  navScrim.style.opacity = String(1 - Math.max(0, navSwipe.dx) / width);
+});
+function endNavSwipe(e) {
+  if (!navSwipe) return;
+  const swipe = navSwipe;
+  navSwipe = null;
+  if (!swipe.active) return;
+  const dt = Math.max(e.timeStamp - swipe.t, 1) / 1000;
+  const projected = swipe.dx + projectMomentum(swipe.dx / dt) * 0.5;
+  setNav(e.type === 'pointercancel' || projected < mainNav.offsetWidth / 2);
+}
+mainNav.addEventListener('pointerup', endNavSwipe);
+mainNav.addEventListener('pointercancel', endNavSwipe);
 
 // active nav link — highlights the current page (or section) in the main nav
 const currentPage = window.location.pathname.split('/').pop() || 'index.html';
@@ -34,7 +268,7 @@ mainNav.querySelectorAll('a[href]').forEach(a => {
   if (!href || href.startsWith('http')) return;
   const hrefFile = href.split('/').pop();
   const isMatch = hrefFile === currentPage || (inTreatmentSubpage && hrefFile === 'behandlungen.html');
-  if (isMatch) a.classList.add('current');
+  if (isMatch) { a.classList.add('current'); a.setAttribute('aria-current', 'page'); }
 });
 
 // reveal on scroll
@@ -163,12 +397,16 @@ if (mapFrame && mapLoadBtn) {
 // FAQ accordion (treatment landing pages)
 document.querySelectorAll('.faq-item').forEach((item) => {
   const question = item.querySelector('.faq-question');
+  question.setAttribute('aria-expanded', String(item.classList.contains('open')));
   question.addEventListener('click', () => {
     const isOpen = item.classList.contains('open');
     item.closest('.faq-list').querySelectorAll('.faq-item.open').forEach((openItem) => {
-      if (openItem !== item) openItem.classList.remove('open');
+      if (openItem === item) return;
+      openItem.classList.remove('open');
+      openItem.querySelector('.faq-question').setAttribute('aria-expanded', 'false');
     });
     item.classList.toggle('open', !isOpen);
+    question.setAttribute('aria-expanded', String(!isOpen));
   });
 });
 
@@ -1184,6 +1422,17 @@ if (localNav) {
     backBtn.hidden = stepIdx === 0;
   }
 
+  let shownStep = 0;
+
+  function slideStep() {
+    const direction = stepIdx >= shownStep ? 1 : -1;
+    const changed = stepIdx !== shownStep;
+    shownStep = stepIdx;
+    if (!changed || overlay.hidden || !finderBody.animate) return;
+    const from = reducedMotion.matches ? { opacity: 0 } : { opacity: 0, transform: 'translateX(' + direction * 28 + 'px)' };
+    finderBody.animate([from, { opacity: 1, transform: 'translateX(0)' }], { duration: 260, easing: 'cubic-bezier(.22,.61,.36,1)' });
+  }
+
   function renderCurrentStep() {
     setProgress();
     const name = STEP_ORDER[stepIdx];
@@ -1194,7 +1443,8 @@ if (localNav) {
     else if (name === 'q2') renderQuestionStep(1);
     else if (name === 'occasion') renderOccasionStep();
     else renderResult();
-    finderBody.scrollTop = 0;
+    modal.scrollTop = 0;
+    slideStep();
   }
 
   function onKeydown(e) {
@@ -1213,12 +1463,13 @@ if (localNav) {
     }
   }
 
-  function openFinder() {
+  function openFinder(e) {
     lastFocused = document.activeElement;
     selection = emptySelection();
     stepIdx = 0;
+    shownStep = 0;
     renderCurrentStep();
-    overlay.hidden = false;
+    finderSheet.open(e && e.currentTarget);
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKeydown);
     window.setTimeout(() => {
@@ -1228,7 +1479,7 @@ if (localNav) {
   }
 
   function closeFinder() {
-    overlay.hidden = true;
+    finderSheet.close();
     document.body.style.overflow = '';
     document.removeEventListener('keydown', onKeydown);
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
@@ -1401,26 +1652,26 @@ if (localNav) {
     }
   }
 
-  function open(treatmentKey) {
+  function open(treatmentKey, trigger) {
     current = SUITABILITY_DATA[treatmentKey];
     if (!current) return;
     answers = {};
     lastFocused = document.activeElement;
     renderQuestions();
-    overlay.hidden = false;
+    finderSheet.open(trigger);
     document.body.style.overflow = 'hidden';
     document.addEventListener('keydown', onKeydown);
   }
 
   function close() {
-    overlay.hidden = true;
+    finderSheet.close();
     document.body.style.overflow = '';
     document.removeEventListener('keydown', onKeydown);
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
   }
 
   triggers.forEach((btn) => {
-    btn.addEventListener('click', () => open(btn.getAttribute('data-treatment')));
+    btn.addEventListener('click', () => open(btn.getAttribute('data-treatment'), btn));
   });
   closeBtn.addEventListener('click', close);
   overlay.addEventListener('click', (e) => { if (e.target === overlay) close(); });
