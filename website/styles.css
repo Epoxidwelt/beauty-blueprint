@@ -275,7 +275,6 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visi
 .hero h1.reveal{transition-delay:.16s;}
 .hero .hero-sub.reveal{transition-delay:.32s;}
 .hero .hero-actions.reveal{transition-delay:.46s;}
-.hero .hero-finder-link.reveal{transition-delay:.56s;}
 .hero .hero-visual.reveal{transition-delay:.22s;}
 .hero .trust-row.reveal{transition-delay:.64s;}
 
@@ -589,15 +588,13 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visi
 /* Selbsttest-Einstieg im Hero: bewusst als sichtbarer Button (rosé Fläche + Pfeil) statt als Textlink,
    damit Unentschlossene ihn nicht übersehen. */
 .hero-finder-link{
-  display:inline-flex;align-items:center;gap:0.8rem;margin-top:1.6rem;
-  background:var(--rose);border:1px solid var(--rose-soft);border-radius:999px;
-  padding:0.7em 1.3em;cursor:pointer;text-align:left;line-height:1.35;
-  font-family:var(--font);font-size:0.92rem;font-weight:500;color:var(--black);
+  background:none;border:0;border-radius:999px;padding:.6rem .4rem;cursor:pointer;
+  font-family:var(--font);font-size:1.0625rem;font-weight:500;line-height:1.4;color:var(--wine);
 }
-.hero-finder-link::after{content:'\2192';flex:none;color:var(--wine);font-size:1.05rem;transition:transform .3s var(--ease);}
-.hero-finder-link .leaf-ico{display:none;}
-.hero-finder-link:hover{background:var(--rose-soft);border-color:var(--wine-soft);}
-.hero-finder-link:hover::after{transform:translateX(4px);}
+.hero-finder-link::after,.bento-tile .link-arrow::after{content:'\203A';display:inline-block;margin-left:.3em;font-size:1.2em;line-height:1;transition:transform .3s var(--ease);}
+.hero-finder-link:hover{text-decoration:underline;text-underline-offset:.2em;}
+.bento-tile .link-arrow::after{margin-left:0;}
+.hero-actions{align-items:center;column-gap:1.6rem;}
 
 /* behandlungsfinder — modal */
 .finder-overlay{
@@ -1319,7 +1316,6 @@ h1.reveal.in,h2.reveal.in{filter:blur(0);}
 .hero--compact h1{font-size:clamp(2.3rem,4.4vw,3.5rem);margin-bottom:0.25em;}
 .hero--compact h1 br{display:none;}
 .hero--compact .hero-sub{max-width:58ch;margin-bottom:1.1em;font-size:clamp(1.05rem,1.6vw,1.2rem);}
-.hero--compact .hero-finder-link{margin-top:1rem;}
 .section--offer{padding-top:2.2rem;padding-bottom:6rem;}
 .section--offer .bento{margin-top:1.8rem;}
 .studio-band{padding:6.5rem 1.5rem 0;}
@@ -1601,8 +1597,6 @@ h2{font-size:clamp(2rem,4.8vw,3.5rem);letter-spacing:-0.022em;line-height:1.08;}
 .hero,.page-hero,.treatment-hero{background:var(--white);}
 .hero::before,.hero::after,.page-hero::before{display:none;}
 .hero-sub{font-size:clamp(1.2rem,2.1vw,1.5rem);}
-.hero-finder-link{background:none;border-color:transparent;color:var(--wine);}
-.hero-finder-link:hover{background:var(--gray-light);border-color:transparent;}
 .btn-ghost{border-color:var(--wine);}
 .btn-ghost:hover{background:var(--wine);color:#fff;}
 
@@ -1620,12 +1614,8 @@ h2{font-size:clamp(2rem,4.8vw,3.5rem);letter-spacing:-0.022em;line-height:1.08;}
 .bento-tile h3{font-size:clamp(1.6rem,2.8vw,2.3rem);margin-bottom:.4rem;}
 .bento-tile.big h3{font-size:clamp(2.1rem,4.6vw,3.5rem);}
 .bento-tile p,.bento-tile.big p{color:var(--black);font-size:1.1rem;margin:0 auto 1.1rem;max-width:36ch;}
-.bento-tile .link-arrow{
-  color:#fff;background:var(--wine);border-radius:999px;padding:.5em 1.15em;font-size:.95rem;
-  transition:background .2s var(--ease);
-}
-.bento-tile .link-arrow::after{content:none;}
-.bento-tile:hover .link-arrow{background:var(--wine-deep);}
+.bento-tile .link-arrow{color:var(--wine);font-size:1.0625rem;}
+.bento-tile:hover .link-arrow{text-decoration:underline;text-underline-offset:.2em;}
 .bento-tile img{position:static;z-index:auto;width:100%;height:auto;min-height:0;flex:none;aspect-ratio:4/3;margin-top:auto;animation:none;}
 .bento-tile.big img,.bento-tile:last-child img{aspect-ratio:21/9;}
 .bento-tile:hover img{scale:1;}
@@ -1663,4 +1653,9 @@ a:hover > .price-book,.fs-book:hover{background:var(--wine);color:#fff;}
   .mini-price-list .mini-price-row .price-dots{display:none;}
   .mini-price-list .mini-price-row .price-value{margin-right:auto;align-self:center;}
   .mini-price-list > div.mini-price-row::after{display:none;}
+}
+
+/* Handy: „Termin buchen“ steht schon in der Leiste unten, im Kopfbereich bleibt nur der Link */
+@media (max-width:760px){
+  body:has(.quickbar) .hero--compact .hero-actions .btn-primary{display:none;}
 }
