@@ -1698,3 +1698,18 @@ a:hover > .price-book,.fs-book:hover{background:var(--wine);color:#fff;}
 @media (prefers-reduced-motion:reduce){
   .team-strip.in .leave-ribbon,.team-strip.in .leave-ribbon::after{animation:none;}
 }
+
+/* Jubiläumskrone auf einem Teamfoto: wird einmal aufgesetzt, danach ab und zu ein Glanz */
+.jubilee-crown{
+  position:absolute;left:50%;top:-23px;width:62px;height:auto;translate:-50% 0;rotate:-7deg;
+  filter:drop-shadow(0 6px 8px rgba(18,16,14,.28));pointer-events:none;
+}
+.team-strip.in .jubilee-crown{
+  animation:crownIn .8s cubic-bezier(.34,1.45,.64,1) .8s both,crownShine 5s ease-in-out 2s infinite;
+}
+@keyframes crownIn{from{opacity:0;translate:-50% -34px;rotate:12deg;}to{opacity:1;translate:-50% 0;rotate:-7deg;}}
+@keyframes crownShine{
+  0%,30%,100%{filter:drop-shadow(0 6px 8px rgba(18,16,14,.28)) brightness(1);}
+  15%{filter:drop-shadow(0 0 10px rgba(248,227,163,.95)) brightness(1.18);}
+}
+@media (prefers-reduced-motion:reduce){.team-strip.in .jubilee-crown{animation:none;}}
