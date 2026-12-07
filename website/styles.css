@@ -274,7 +274,8 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visi
 .hero .mark.reveal{transition-delay:.05s;}
 .hero h1.reveal{transition-delay:.16s;}
 .hero .hero-sub.reveal{transition-delay:.32s;}
-.hero .hero-actions.reveal{transition-delay:.46s;}
+.hero .hero-actions.reveal,.hero .start-card.reveal{transition-delay:.4s;}
+.hero .start-alt.reveal{transition-delay:.52s;}
 .hero .hero-visual.reveal{transition-delay:.22s;}
 .hero .trust-row.reveal{transition-delay:.64s;}
 
@@ -585,16 +586,7 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visi
 }
 .voucher-banner::before{bottom:12%;right:-1%;width:340px;height:140px;}
 
-/* Selbsttest-Einstieg im Hero: bewusst als sichtbarer Button (rosé Fläche + Pfeil) statt als Textlink,
-   damit Unentschlossene ihn nicht übersehen. */
-.hero-finder-link{
-  background:none;border:0;border-radius:999px;padding:.6rem .4rem;cursor:pointer;
-  font-family:var(--font);font-size:1.0625rem;font-weight:500;line-height:1.4;color:var(--wine);
-}
-.hero-finder-link::after,.bento-tile .link-arrow::after{content:'\203A';display:inline-block;margin-left:.3em;font-size:1.2em;line-height:1;transition:transform .3s var(--ease);}
-.hero-finder-link:hover{text-decoration:underline;text-underline-offset:.2em;}
-.bento-tile .link-arrow::after{margin-left:0;}
-.hero-actions{align-items:center;column-gap:1.6rem;}
+.bento-tile .link-arrow::after{content:'\203A';display:inline-block;margin-left:0;font-size:1.2em;line-height:1;transition:transform .3s var(--ease);}
 
 /* behandlungsfinder — modal */
 .finder-overlay{
@@ -1018,7 +1010,7 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visi
    browsers turn this into a real PDF via their native print-to-PDF dialog. */
 @media print{
   .site-header,.progress-bar,.site-footer,.finder-overlay,.finder-teaser,.local-nav,
-  .price-actions,.price-finder-card,.voucher-banner,.hero-finder-link,
+  .price-actions,.price-finder-card,.voucher-banner,.start-card,.start-alt,
   .btn{display:none !important;}
   body{background:#fff;color:#000;}
   .page-hero{padding:1rem 0 2rem;background:none;}
@@ -1397,14 +1389,14 @@ h2{letter-spacing:-0.028em;}
 
 /* 1. Rückmeldung schon beim Drücken (eigene scale-Eigenschaft, stört vorhandene transforms nicht) */
 a,button,input,label{touch-action:manipulation;}
-.btn,.chip,.finder-option,.nav-cta,.way,.bento-tile,.teaser-card,.service-card,.finder-back,.finder-close,.hero-finder-link,.quote-stage button{
+.btn,.chip,.finder-option,.nav-cta,.way,.bento-tile,.teaser-card,.service-card,.finder-back,.finder-close,.start-choice,.quote-stage button{
   -webkit-tap-highlight-color:transparent;
 }
 .btn{transition:transform .3s var(--ease),scale .12s ease-out,background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),box-shadow .3s var(--ease);}
-.chip,.finder-option,.nav-cta,.way,.bento-tile,.teaser-card,.service-card,.finder-back,.finder-close,.hero-finder-link{
+.chip,.finder-option,.nav-cta,.way,.bento-tile,.teaser-card,.service-card,.finder-back,.finder-close,.start-choice{
   transition:transform .3s var(--ease),scale .12s ease-out,background-color .2s var(--ease),border-color .2s var(--ease),color .2s var(--ease),box-shadow .3s var(--ease);
 }
-.btn:active,.chip:active,.nav-cta:active,.hero-finder-link:active{scale:.96;}
+.btn:active,.chip:active,.nav-cta:active,.start-choice:active{scale:.96;}
 .finder-option:active,.way:active,.bento-tile:active,.teaser-card:active,.service-card:active{scale:.98;}
 .finder-back:active,.finder-close:active{scale:.9;}
 .faq-question:active{background:var(--gray-light);}
@@ -1477,7 +1469,7 @@ a,button,input,label{touch-action:manipulation;}
   /* kein Gleiten und Federn — kurze Überblendungen bleiben als Rückmeldung */
   .reveal,.reveal-grid > *{transform:none !important;transition:opacity .2s ease !important;}
   .nav-scrim{transition:opacity .2s ease !important;}
-  .btn:active,.chip:active,.nav-cta:active,.hero-finder-link:active,.finder-option:active,.way:active,.bento-tile:active,.teaser-card:active,.service-card:active{scale:1;opacity:.75;}
+  .btn:active,.chip:active,.nav-cta:active,.start-choice:active,.finder-option:active,.way:active,.bento-tile:active,.teaser-card:active,.service-card:active{scale:1;opacity:.75;}
 }
 @media (prefers-reduced-transparency:reduce){
   .site-header,.site-header.scrolled,.quickbar,.price-tools,.local-nav{background:var(--white);-webkit-backdrop-filter:none;backdrop-filter:none;}
@@ -1655,10 +1647,6 @@ a:hover > .price-book,.fs-book:hover{background:var(--wine);color:#fff;}
   .mini-price-list > div.mini-price-row::after{display:none;}
 }
 
-/* Handy: „Termin buchen“ steht schon in der Leiste unten, im Kopfbereich bleibt nur der Link */
-@media (max-width:760px){
-  body:has(.quickbar) .hero--compact .hero-actions .btn-primary{display:none;}
-}
 
 /* Startseite beruhigt: weniger Text, sechs gleich große Kacheln */
 .hero--compact h1{font-size:clamp(2.5rem,5.6vw,4.4rem);}
@@ -1698,3 +1686,33 @@ a:hover > .price-book,.fs-book:hover{background:var(--wine);color:#fff;}
 @media (prefers-reduced-motion:reduce){
   .team-strip.in .leave-ribbon,.team-strip.in .leave-ribbon::after{animation:none;}
 }
+
+/* Startkarte: der eine Blickfang oben auf der Startseite – erster Tipp ist schon die erste Antwort */
+.start-card{
+  max-width:640px;margin:0 auto;padding:2.2rem 2rem 2rem;border-radius:var(--radius-lg);
+  background:linear-gradient(150deg,#8d5260,var(--wine) 45%,var(--wine-deep));color:#fff;
+  box-shadow:0 30px 60px -34px rgba(94,52,61,.75);
+}
+.start-card h2{color:#fff;font-size:clamp(1.7rem,3.4vw,2.35rem);line-height:1.12;margin:0 0 .45rem;text-wrap:balance;}
+.start-card p{color:rgba(255,255,255,.86);margin:0 auto 1.5rem;font-size:1.0625rem;text-wrap:balance;}
+.start-choices{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;}
+.start-choice{
+  display:flex;align-items:center;justify-content:center;gap:.35em;min-height:60px;padding:.8rem 1rem;
+  border:0;border-radius:999px;background:#fff;color:var(--wine-deep);cursor:pointer;
+  font-family:var(--font);font-size:1.125rem;font-weight:600;
+  -webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;
+}
+.start-choice::after{content:'\203A';font-size:1.3em;line-height:1;margin-top:-.1em;}
+.start-choice:hover{background:var(--gray-light);}
+.start-card .start-choice:focus-visible{outline:2px solid #fff;outline-offset:3px;}
+.hero .start-alt{margin:1.2rem auto 0;font-size:.95rem;text-wrap:balance;}
+.start-alt a{color:var(--wine);font-weight:500;text-decoration:underline;text-underline-offset:.2em;}
+@media (max-width:760px){
+  .start-card{padding:1.7rem 1.25rem 1.25rem;}
+  .start-choice{font-size:1.0625rem;min-height:56px;}
+  /* „Termin buchen“ steht am Handy schon in der Leiste unten */
+  body:has(.quickbar) .hero .start-alt{display:none;}
+  body:has(.quickbar) .hero--compact{padding-bottom:.5rem;}
+}
+/* Schatten der Startkarte nicht abschneiden */
+.hero--compact{overflow:visible;}

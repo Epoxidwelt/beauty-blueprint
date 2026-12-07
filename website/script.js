@@ -1473,7 +1473,11 @@ if (localNav) {
     lastFocused = document.activeElement;
     selection = emptySelection();
     stepIdx = 0;
-    shownStep = 0;
+    // Startkarte: Frau/Mann ist dort schon angetippt, also gleich bei Schritt 2 weiter
+    const trigger = e && e.currentTarget;
+    const preset = trigger && GENDERS.find((g) => g.id === trigger.dataset.gender);
+    if (preset) { selection.gender = preset; stepIdx = 1; }
+    shownStep = stepIdx;
     renderCurrentStep();
     finderSheet.open(e && e.currentTarget);
     document.body.style.overflow = 'hidden';
