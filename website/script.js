@@ -570,77 +570,77 @@ if (localNav) {
   // Bei Preisänderungen zusätzlich preise.html (und ggf. die Behandlungsseiten) anpassen.
   const PRICE_STAND = '08/2026';
   const SVC = {
-    startup: { name: 'Start Up Behandlung', min: 90, price: 149, online: true },
-    clean: { name: 'Clean & Activ Behandlung', min: 50, price: 93, online: true },
-    relax: { name: 'Relax Behandlung', min: 70, price: 129, online: true },
-    aquaderm: { name: 'AquaDerm', min: 60, price: 159, online: true },
-    asa: { name: 'ASA PEEL Fruchtsäure', min: 50, price: 149, online: true },
-    asakur: { name: 'ASA Fruchtsäure KUR', min: 50, price: 447, online: true, meta: '3 Sitzungen · je 50 Min.' },
-    softneedling: { name: 'Soft Needling', min: 60, price: 149, online: true },
-    microneedling: { name: 'Micro Needling', min: 60, price: 149, online: true },
-    microderm: { name: 'MicroDerm', min: 60, price: 149, online: true },
-    hyaluron: { name: 'Soft Needling meets Hyaluron', min: 90, price: 239, online: true },
-    glow: { name: 'MicroDerm meets AquaDerm', min: 80, price: 199, online: true },
-    deluxe: { name: 'Deluxe Treatments', min: 90, price: 205, online: true },
-    forma_beratung: { name: 'FORMA GRATIS Beratungsgespräch', min: 20, price: 0, online: true },
-    forma_augen: { name: 'FORMA Augen', min: 40, price: 129, online: true },
-    forma_jaw: { name: 'FORMA Jawline inkl. unteren Wangenbereich', min: 45, price: 129, online: true },
-    forma_hals: { name: 'FORMA Hals', min: 40, price: 129, online: true },
-    forma_lippen: { name: 'FORMA Lippen', min: 40, price: 129, online: false },
-    forma2: { name: 'FORMA 2 Zonen', min: 75, price: 219, online: true },
-    forma3: { name: 'FORMA 3 Zonen', min: 105, price: 319, online: true },
-    forma4: { name: 'FORMA 4 Zonen', min: 110, price: 399, online: false },
-    lash_lift: { name: 'Wimpernlifting inkl. Keratin Versiegelung', min: 50, price: 80, online: true },
-    browlift: { name: 'Browlift inkl. Keratin Versiegelung', min: 35, price: 59, online: true },
-    lash_tint_add: { name: '+ Wimpern färben Lifting/ Welle', min: 10, price: 19, online: true },
-    brow_tint_add: { name: '+ Augenbrauen färben Browlift', min: 5, price: 15, online: true },
-    brow_pluck: { name: 'Augenbrauen zupfen', min: 10, price: 18, online: true },
-    brow_wax: { name: 'Augenbrauen Wachsen', min: 10, price: 18, online: true },
-    brow_tint: { name: 'Augenbrauen färben', min: 10, price: 18, online: true },
-    mani: { name: 'Wellness Maniküre', min: 30, price: 50, online: true },
-    spa_hand: { name: '+ SPA Hand', min: 20, price: 33, online: true },
-    polish: { name: '+ Nagellack Maniküre', min: 10, price: 16, online: true },
-    uvpolish: { name: '+ UV-Nagellack Maniküre', min: 15, price: 27, online: false },
-    nail_strength: { name: 'Natur Nagel Verstärkung NEU', min: 60, price: 94, online: true },
-    gel_new: { name: 'Neue Gel Modellage mit Verlängerung Tips/Schablone', min: 80, price: 125, online: true },
-    farbgel: { name: '+ Farbgel / French/ Babyboomer', min: 10, price: 18, online: true },
-    pedi: { name: 'Wellness Fußpflege', min: 40, price: 63, online: true },
-    spa_foot: { name: '+ SPA Fuß', min: 20, price: 33, online: true },
-    foot_peel: { name: '+ Fußpeeling GEHWOL Fuß', min: 5, price: 10, online: true },
-    foot_massage: { name: '+ Fußmassage', min: 5, price: 12, online: true },
-    foot_polish: { name: '+ Nagellack Fuß', min: 10, price: 16, online: true },
-    foot_uvpolish: { name: '+ UV-Nagellack Fuß', min: 20, price: 31, online: true },
-    hand_foot: { name: 'Beautiful Hand & Fuß', min: 110, price: 169, online: false },
-    hair_consult: { name: 'GRATIS Beratungsgespräch Inkl. Haar- & Hautanalyse', min: 30, price: 0, online: true },
-    lipchin: { name: 'Oberlippe + Kinn', min: 30, price: 79, online: true },
-    lip: { name: 'Oberlippe', min: 20, price: 49, online: true },
-    chin: { name: 'Kinn', min: 20, price: 49, online: true },
-    armpit: { name: 'Achseln', min: 30, price: 89, online: true },
-    bikini: { name: 'Bikini Zone', min: 20, price: 85, online: true },
-    intim: { name: 'Intim Bereich', min: 30, price: 139, online: true },
-    legs: { name: 'Beine Komplett', min: 50, price: 275, online: true },
-    lowerleg: { name: 'Bein Unterschenkel', min: 30, price: 149, online: true },
-    upperleg: { name: 'Bein Oberschenkel', min: 40, price: 159, online: true },
-    arms: { name: 'Arme Komplett', min: 45, price: 199, online: true },
-    forearm: { name: 'Unterarme', min: 30, price: 109, online: true },
-    upperarm: { name: 'Oberarm', min: 35, price: 119, online: true },
-    pkg_ab: { name: 'MUST HAVE Achseln + Bikini', min: 40, price: 155, online: true },
-    pkg_ai: { name: 'MUST HAVE Achseln + Intim Bereich', min: 45, price: 199, online: true },
-    pkg_aib: { name: 'MUST HAVE Achseln + Intim Bereich + Beine Komplett', min: 80, price: 439, online: true },
-    h_chest: { name: 'Brust (Männer)', min: 30, price: 115, online: true },
-    h_belly: { name: 'Bauch (Männer)', min: 30, price: 129, online: true },
-    h_neck: { name: 'Nacken (Männer)', min: 20, price: 69, online: true },
-    h_shoulders: { name: 'Schultern (Männer)', min: 20, price: 89, online: true },
-    h_back: { name: 'Rücken (Männer)', min: 40, price: 169, online: true },
-    h_partback: { name: 'Teilrücken (Männer)', min: 20, price: 79, online: true },
-    h_armpit: { name: 'Achseln (Männer)', min: 30, price: 95, online: true },
-    h_chest_belly: { name: 'Brust + Bauch (Männer)', min: 50, price: 199, online: true },
-    h_back_shoulder: { name: 'Rücken + Schulter (Männer)', min: 50, price: 229, online: true },
-    h_neck_shoulder: { name: 'Nacken + Schulter (Männer)', min: 30, price: 135, online: true },
-    h_bsn: { name: 'Rücken + Schulter + Nacken (Männer)', min: 60, price: 259, online: true },
-    h_all3: { name: 'Brust + Bauch + Rücken (Männer)', min: 75, price: 329, online: true },
-    h_arms: { name: 'Arme Komplett (Männer)', min: 45, price: 219, online: true },
-    h_legs: { name: 'Beine Komplett (Männer)', min: 50, price: 295, online: true }
+    startup: { name: 'Start Up Behandlung', min: 90, price: 149, online: true, book: 424011 },
+    clean: { name: 'Clean & Activ Behandlung', min: 50, price: 93, online: true, book: 424012 },
+    relax: { name: 'Relax Behandlung', min: 70, price: 129, online: true, book: 424014 },
+    aquaderm: { name: 'AquaDerm', min: 60, price: 159, online: true, book: 424019 },
+    asa: { name: 'ASA PEEL Fruchtsäure', min: 50, price: 149, online: true, book: 424020 },
+    asakur: { name: 'ASA Fruchtsäure KUR', min: 50, price: 447, online: true, book: 424021, meta: '3 Sitzungen · je 50 Min.' },
+    softneedling: { name: 'Soft Needling', min: 60, price: 149, online: true, book: 800571 },
+    microneedling: { name: 'Micro Needling', min: 60, price: 149, online: true, book: 450801 },
+    microderm: { name: 'MicroDerm', min: 60, price: 149, online: true, book: 772801 },
+    hyaluron: { name: 'Soft Needling meets Hyaluron', min: 90, price: 239, online: true, book: 722705 },
+    glow: { name: 'MicroDerm meets AquaDerm', min: 80, price: 199, online: true, book: 807617 },
+    deluxe: { name: 'Deluxe Treatments', min: 90, price: 205, online: true, book: 635014 },
+    forma_beratung: { name: 'FORMA GRATIS Beratungsgespräch', min: 30, price: 0, online: true, book: 816666 },
+    forma_augen: { name: 'FORMA Augen', min: 40, price: 129, online: true, book: 807738 },
+    forma_jaw: { name: 'FORMA Jawline inkl. unteren Wangenbereich', min: 45, price: 129, online: true, book: 819745 },
+    forma_hals: { name: 'FORMA Hals', min: 40, price: 129, online: true, book: 816623 },
+    forma_lippen: { name: 'FORMA Lippen', min: 40, price: 129, online: false, book: 816694 },
+    forma2: { name: 'FORMA 2 Zonen', min: 75, price: 219, online: true, book: 826808 },
+    forma3: { name: 'FORMA 3 Zonen', min: 105, price: 319, online: false, book: 816616 },
+    forma4: { name: 'FORMA 4 Zonen', min: 110, price: 399, online: false, book: 816618 },
+    lash_lift: { name: 'Wimpernlifting inkl. Keratin Versiegelung', min: 50, price: 80, online: true, book: 424031 },
+    browlift: { name: 'Browlift inkl. Keratin Versiegelung', min: 35, price: 59, online: true, book: 424033 },
+    lash_tint_add: { name: '+ Wimpern färben Lifting/ Welle', min: 10, price: 19, online: true, book: 424059 },
+    brow_tint_add: { name: '+ Augenbrauen färben Browlift', min: 5, price: 15, online: true, book: 424060 },
+    brow_pluck: { name: 'Augenbrauen zupfen', min: 10, price: 18, online: true, book: 424028 },
+    brow_wax: { name: 'Augenbrauen Wachsen', min: 10, price: 18, online: true, book: 424029 },
+    brow_tint: { name: 'Augenbrauen färben', min: 10, price: 18, online: true, book: 424027 },
+    mani: { name: 'Wellness Maniküre', min: 30, price: 50, online: true, book: 424034 },
+    spa_hand: { name: '+ SPA Hand', min: 20, price: 33, online: true, book: 458806 },
+    polish: { name: '+ Nagellack Maniküre', min: 10, price: 16, online: true, book: 424035 },
+    uvpolish: { name: '+ UV-Nagellack Maniküre', min: 15, price: 27, online: false, book: 424036 },
+    nail_strength: { name: 'Natur Nagel Verstärkung NEU', min: 60, price: 94, online: true, book: 424038 },
+    gel_new: { name: 'Neue Gel Modellage mit Verlängerung Tips/Schablone', min: 80, price: 125, online: true, book: 424040 },
+    farbgel: { name: '+ Farbgel / French/ Babyboomer', min: 10, price: 18, online: true, book: 424043 },
+    pedi: { name: 'Wellness Fußpflege', min: 40, price: 63, online: true, book: 424063 },
+    spa_foot: { name: '+ SPA Fuß', min: 20, price: 33, online: true, book: 458805 },
+    foot_peel: { name: '+ Fußpeeling GEHWOL Fuß', min: 5, price: 10, online: true, book: 682891 },
+    foot_massage: { name: '+ Fußmassage', min: 5, price: 12, online: true, book: 464642 },
+    foot_polish: { name: '+ Nagellack Fuß', min: 10, price: 16, online: true, book: 424064 },
+    foot_uvpolish: { name: '+ UV-Nagellack Fuß', min: 20, price: 31, online: true, book: 424065 },
+    hand_foot: { name: 'Beautiful Hand & Fuß', min: 110, price: 169, online: false, book: 464640 },
+    hair_consult: { name: 'GRATIS Beratungsgespräch Inkl. Haar- & Hautanalyse', min: 45, price: 0, online: true, book: 819748 },
+    lipchin: { name: 'Oberlippe + Kinn', min: 30, price: 79, online: true, book: 819763 },
+    lip: { name: 'Oberlippe', min: 20, price: 49, online: true, book: 819750 },
+    chin: { name: 'Kinn', min: 20, price: 49, online: true, book: 819751 },
+    armpit: { name: 'Achseln', min: 30, price: 89, online: true, book: 807739 },
+    bikini: { name: 'Bikini Zone', min: 20, price: 85, online: true, book: 819753 },
+    intim: { name: 'Intim Bereich', min: 30, price: 139, online: true, book: 819754 },
+    legs: { name: 'Beine Komplett', min: 50, price: 275, online: true, book: 819761 },
+    lowerleg: { name: 'Bein Unterschenkel', min: 30, price: 149, online: true, book: 819759 },
+    upperleg: { name: 'Bein Oberschenkel', min: 40, price: 159, online: true, book: 819760 },
+    arms: { name: 'Arme Komplett', min: 45, price: 199, online: true, book: 819766 },
+    forearm: { name: 'Unterarme', min: 30, price: 109, online: true, book: 819767 },
+    upperarm: { name: 'Oberarm', min: 35, price: 119, online: true, book: 819768 },
+    pkg_ab: { name: 'MUST HAVE Achseln + Bikini', min: 40, price: 155, online: true, book: 819756 },
+    pkg_ai: { name: 'MUST HAVE Achseln + Intim Bereich', min: 45, price: 199, online: true, book: 819765 },
+    pkg_aib: { name: 'MUST HAVE Achseln + Intim Bereich + Beine Komplett', min: 80, price: 439, online: true, book: 823960 },
+    h_chest: { name: 'Brust (Männer)', min: 30, price: 115, online: true, book: 823726 },
+    h_belly: { name: 'Bauch (Männer)', min: 30, price: 129, online: true, book: 823727 },
+    h_neck: { name: 'Nacken (Männer)', min: 20, price: 69, online: true, book: 823728 },
+    h_shoulders: { name: 'Schultern (Männer)', min: 20, price: 89, online: true, book: 823729 },
+    h_back: { name: 'Rücken (Männer)', min: 40, price: 169, online: true, book: 823730 },
+    h_partback: { name: 'Teilrücken (Männer)', min: 20, price: 79, online: true, book: 823731 },
+    h_armpit: { name: 'Achseln (Männer)', min: 30, price: 95, online: true, book: 823732 },
+    h_chest_belly: { name: 'Brust + Bauch (Männer)', min: 50, price: 199, online: true, book: 819772 },
+    h_back_shoulder: { name: 'Rücken + Schulter (Männer)', min: 50, price: 229, online: true, book: 823754 },
+    h_neck_shoulder: { name: 'Nacken + Schulter (Männer)', min: 30, price: 135, online: true, book: 823770 },
+    h_bsn: { name: 'Rücken + Schulter + Nacken (Männer)', min: 60, price: 259, online: true, book: 823734 },
+    h_all3: { name: 'Brust + Bauch + Rücken (Männer)', min: 75, price: 329, online: true, book: 823735 },
+    h_arms: { name: 'Arme Komplett (Männer)', min: 45, price: 219, online: true, book: 823737 },
+    h_legs: { name: 'Beine Komplett (Männer)', min: 50, price: 295, online: true, book: 823738 }
   };
 
   const fmtMin = (m) => m + '\u00a0Min.';
@@ -1309,11 +1309,19 @@ if (localNav) {
     };
   }
 
+  // Direktlink von Studiolution: öffnet die Online-Buchung mit genau dieser Leistung.
+  // Zusätze (+) gibt es nur zusammen mit einer Hauptbehandlung, sie bekommen keinen eigenen Link.
+  const bookable = (s) => !!(s.online && s.book && s.name.charAt(0) !== '+');
+  const bookUrl = (s) => 'https://www.studiobookr.com/beauty-lounge-66137#/services?service=' + s.book;
+  const mainService = (r) => r.lines.filter((l) => !l.later).map((l) => SVC[l.id]).find(bookable);
+
   function serviceRowHtml(line) {
     const s = SVC[line.id];
     return '<li><span class="fs-name">' + (line.tag ? '<span class="fs-tag">' + line.tag + '</span>' : '') + s.name + '</span>' +
       '<span class="fs-meta">' + (s.meta || fmtMin(s.min)) + '</span>' +
-      '<span class="fs-price">' + fmtPrice(s.price) + '</span></li>';
+      '<span class="fs-price">' + fmtPrice(s.price) + '</span>' +
+      (bookable(s) ? '<a class="fs-book" href="' + bookUrl(s) + '" target="_blank" rel="noopener" aria-label="' + s.name + ' online buchen">Buchen</a>' : '') +
+      '</li>';
   }
 
   function servicesHtml(r) {
@@ -1333,10 +1341,12 @@ if (localNav) {
   function bookingHint(r) {
     const first = r.lines.filter((l) => !l.later).map((l) => SVC[l.id]);
     const quote = (s) => '„' + s.name + '“';
-    const online = first.filter((s) => s.online).map(quote);
+    const main = mainService(r);
+    const more = first.filter((s) => s.online && s !== main).map(quote);
     const offline = first.filter((s) => !s.online).map(quote);
     const parts = [];
-    if (online.length) parts.push('In der Online-Buchung finden Sie ' + joinList(online) + '.');
+    if (main) parts.push('Die Online-Buchung öffnet sich mit ' + quote(main) + '.');
+    if (more.length) parts.push((main ? 'Dort wählen Sie ' + joinList(more) + ' dazu.' : 'In der Online-Buchung finden Sie ' + joinList(more) + '.'));
     if (offline.length) parts.push('Bitte buchen Sie ' + joinList(offline) + ' telefonisch oder per E-Mail.');
     return parts.join(' ');
   }
@@ -1366,6 +1376,7 @@ if (localNav) {
     const timing = occasionSentence(occasion.id) + (occasion.id === 'anlass' && r.anlass ? ' ' + r.anlass : '');
     const notesHtml = r.notes.slice(0, 4).map((n) => '<span class="finder-note">' + n + '</span>').join('');
     const hint = bookingHint(r);
+    const main = mainService(r);
     // Männer sehen Männerbilder und landen auf den Seiten der Männer-Sparte
     const isMan = !!(selection.gender && selection.gender.id === 'mann');
     const MEN_IMG = { diolaze: 'diolaze-herren', forma: 'maenner-forma', gesicht: 'herren-gesicht', fuesse: 'herren-fuesse' };
@@ -1381,7 +1392,7 @@ if (localNav) {
       '<p class="finder-result-sub">' + treatment.name + ' &middot; ' + selection.concern.label + '</p>' +
       servicesHtml(r) +
       '<div class="finder-result-actions">' +
-      '<a href="https://www.studiobookr.com/beauty-lounge-66137" target="_blank" rel="noopener" class="btn btn-primary">Jetzt online buchen</a>' +
+      '<a href="' + (main ? bookUrl(main) : 'https://www.studiobookr.com/beauty-lounge-66137') + '" target="_blank" rel="noopener" class="btn btn-primary">Jetzt online buchen</a>' +
       '<a href="tel:+4921314506806" class="btn btn-ghost">Anrufen</a>' +
       '<a href="' + buildBookingMailto(r) + '" class="btn btn-ghost">E-Mail</a>' +
       '</div>' +
@@ -1617,7 +1628,9 @@ if (localNav) {
       '<p class="finder-booking-label">' + (positive ? 'So können Sie direkt buchen' : 'So geht es weiter') + '</p>' +
       '<div class="finder-result-actions">' +
       (positive
-        ? '<a href="https://www.studiobookr.com/beauty-lounge-66137" target="_blank" rel="noopener" class="btn btn-primary">Jetzt online buchen</a>' +
+        ? (document.getElementById('preise')
+            ? '<a href="#preise" class="btn btn-primary" id="suitabilityChoose">Behandlung wählen &amp; buchen</a>'
+            : '<a href="https://www.studiobookr.com/beauty-lounge-66137" target="_blank" rel="noopener" class="btn btn-primary">Jetzt online buchen</a>') +
           '<a href="tel:+4921314506806" class="btn btn-ghost">Jetzt anrufen</a>'
         : '<a href="tel:+4921314506806" class="btn btn-primary">Kostenloses Beratungsgespräch anrufen</a>' +
           '<a href="https://www.studiobookr.com/beauty-lounge-66137" target="_blank" rel="noopener" class="btn btn-ghost">Trotzdem online buchen</a>'
@@ -1625,6 +1638,8 @@ if (localNav) {
       '</div>' +
       '<button type="button" class="finder-restart" id="suitabilityRestart">Nochmal ausfüllen</button>' +
       '</div>';
+    const choose = document.getElementById('suitabilityChoose');
+    if (choose) choose.addEventListener('click', () => finderSheet.close());
     document.getElementById('suitabilityRestart').addEventListener('click', () => {
       answers = {};
       renderQuestions();

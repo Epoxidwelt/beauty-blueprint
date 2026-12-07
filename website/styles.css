@@ -1635,3 +1635,32 @@ h2{font-size:clamp(2rem,4.8vw,3.5rem);letter-spacing:-0.022em;line-height:1.08;}
   .bento-tile img,.bento-tile.big img,.bento-tile:last-child img{aspect-ratio:4/3;}
 }
 @media (prefers-contrast:more){.bento-tile p{color:var(--black);}}
+
+/* Direktbuchung: ganze Preiszeile ist ein Link zur Behandlung bei Studiolution */
+a.price-row{color:var(--text-soft);border-radius:8px;margin-inline:-.5rem;padding-inline:.5rem;transition:background .15s var(--ease);}
+a.price-row:hover{background:var(--gray-light);}
+a.price-row:hover .price-book{background:var(--wine);}
+a.mini-price-row{color:inherit;}
+a.price-row:active,a.mini-price-row:active{background:var(--gray-mid);transition:none;}
+.price-book,.fs-book{
+  flex:none;align-self:center;min-width:4.6rem;text-align:center;border-radius:999px;
+  padding:.22rem .7rem;font-size:.78rem;font-weight:600;line-height:1.4;background:var(--gray-light);color:var(--wine);
+}
+a:hover > .price-book,.fs-book:hover{background:var(--wine);color:#fff;}
+/* Zeilen ohne Link halten denselben Platz frei, damit die Preise untereinander stehen */
+.price-group > div.price-row::after,.mini-price-list > div.mini-price-row::after{content:'';flex:none;width:4.6rem;}
+.herren-prices .mini-price-row .price-value{font-size:.92em;}
+.fs-list .fs-book{grid-column:2;grid-row:2;justify-self:end;margin-top:.35rem;}
+.fs-list li:has(.fs-book) .fs-price{grid-row:1;}
+.price-note.book-note{text-align:left;margin:1.2rem 0 .4rem;}
+.way-actions{display:flex;flex-wrap:wrap;gap:.4rem 1.4rem;margin-top:auto;}
+.way-choice:active{scale:1;}
+@media print{.price-book,.fs-book,.book-note{display:none;}}
+/* Handy: Name oben, darunter Preis und Knopf – so passt auch ein langer Name */
+@media (max-width:600px){
+  .mini-price-list .mini-price-row{flex-wrap:wrap;row-gap:.45rem;padding:.9rem 1.1rem;}
+  .mini-price-list .mini-price-row > span:first-child{flex:1 1 100%;}
+  .mini-price-list .mini-price-row .price-dots{display:none;}
+  .mini-price-list .mini-price-row .price-value{margin-right:auto;align-self:center;}
+  .mini-price-list > div.mini-price-row::after{display:none;}
+}
