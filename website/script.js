@@ -1323,8 +1323,8 @@ if (localNav) {
       '<ul class="fs-list">' + r.lines.map(serviceRowHtml).join('') + '</ul>';
     if (total) html += '<p class="fs-total">Zusammen: <strong>' + fmtPrice(total.price) + '</strong> · ca. ' + fmtMin(total.min) + '</p>';
     if (r.alts.length) {
-      html += '<p class="finder-services-title fs-alt-title">Auch möglich</p>' +
-        '<ul class="fs-list fs-alt">' + r.alts.map((a) => serviceRowHtml({ id: a.id, tag: a.text })).join('') + '</ul>';
+      html += '<details class="fs-more"><summary>Auch möglich (' + r.alts.length + ')</summary>' +
+        '<ul class="fs-list fs-alt">' + r.alts.map((a) => serviceRowHtml({ id: a.id, tag: a.text })).join('') + '</ul></details>';
     }
     html += '<p class="fs-foot">Preise laut aktueller Preisliste (Stand ' + PRICE_STAND + '). <a href="' + ROOT_PREFIX + 'preise.html">Alle Preise ansehen</a></p></div>';
     return html;
@@ -1371,21 +1371,23 @@ if (localNav) {
     const MEN_IMG = { diolaze: 'diolaze-herren', forma: 'maenner-forma', gesicht: 'herren-gesicht', fuesse: 'herren-fuesse' };
     const MEN_PAGE = { diolaze: 'maenner/haarentfernung.html', forma: 'maenner/forma.html', gesicht: 'maenner/gesicht.html', fuesse: 'maenner/fusspflege.html' };
     const imgFor = (key) => (isMan && MEN_IMG[key]) || key;
-    const forMen = isMan;
     const mainImg = imgFor(r.treatment);
 
+    // Reihenfolge nach Wichtigkeit: Empfehlung mit Preis, dann Buchen, dann die Begründung.
     finderBody.innerHTML =
       '<div class="finder-result">' +
-      '<svg class="finder-result-mark" viewBox="0 0 40 100"><use href="#leaf"></use></svg>' +
       '<p class="finder-eyebrow">Ihre Empfehlung</p>' +
       '<h3>Das passt zu Ihnen</h3>' +
-      '<p class="finder-result-sub">Basierend auf Ihren Antworten empfehlen wir Ihnen diese Behandlung.</p>' +
-      '<dl class="finder-strategy">' +
-      '<dt>Ihr Anliegen</dt><dd>' + selection.concern.label + '</dd>' +
-      '<dt>Ihre Angaben</dt><dd>' + r.summary + '</dd>' +
-      '<dt>Was das für Sie bedeutet</dt><dd>' + notesHtml + '</dd>' +
-      '<dt>Zeitrahmen</dt><dd>' + timing + '</dd>' +
-      '</dl>' +
+      '<p class="finder-result-sub">' + treatment.name + ' &middot; ' + selection.concern.label + '</p>' +
+      servicesHtml(r) +
+      '<div class="finder-result-actions">' +
+      '<a href="https://www.studiobookr.com/beauty-lounge-66137" target="_blank" rel="noopener" class="btn btn-primary">Jetzt online buchen</a>' +
+      '<a href="tel:+4921314506806" class="btn btn-ghost">Anrufen</a>' +
+      '<a href="' + buildBookingMailto(r) + '" class="btn btn-ghost">E-Mail</a>' +
+      '</div>' +
+      (hint ? '<p class="finder-booking-hint">' + hint + '</p>' : '') +
+      '<section class="finder-why"><h4>Warum diese Empfehlung</h4>' + notesHtml +
+      '<span class="finder-note">' + timing + '</span></section>' +
       '<div class="finder-treatment-card">' +
       treatmentPictureHtml(mainImg, treatment.name) +
       '<div class="finder-treatment-body">' +
@@ -1393,15 +1395,8 @@ if (localNav) {
       '<h4>' + treatment.name + '</h4>' +
       '<p>' + treatment.desc + '</p>' +
       '</div></div>' +
-      servicesHtml(r) +
       (secondary ? '<div class="finder-treatment-card">' + treatmentPictureHtml(imgFor(r.secondary), secondary.name) + '<div class="finder-treatment-body"><p class="finder-treatment-label">Sinnvolle Ergänzung</p><h4>' + secondary.name + '</h4><p>' + secondary.desc + '</p></div></div>' : '') +
-      '<p class="finder-booking-label">So können Sie diese Behandlung buchen</p>' +
-      (hint ? '<p class="finder-booking-hint">' + hint + '</p>' : '') +
-      '<div class="finder-result-actions">' +
-      '<a href="https://www.studiobookr.com/beauty-lounge-66137" target="_blank" rel="noopener" class="btn btn-primary">Jetzt online buchen</a>' +
-      '<a href="tel:+4921314506806" class="btn btn-ghost">Jetzt anrufen</a>' +
-      '<a href="' + buildBookingMailto(r) + '" class="btn btn-ghost">Per E-Mail anfragen</a>' +
-      '</div>' +
+      '<p class="finder-recap">Ihre Angaben: ' + r.summary + ' &middot; Zeitrahmen: ' + occasion.label + '</p>' +
       '<button type="button" class="finder-secondary-link" id="finderGoToTreatment">Mehr über diese Behandlung erfahren</button>' +
       '<button type="button" class="finder-restart" id="finderRestart">Noch einmal starten</button>' +
       '</div>';
@@ -1450,7 +1445,7 @@ if (localNav) {
   function onKeydown(e) {
     if (e.key === 'Escape') { closeFinder(); return; }
     if (e.key === 'Tab') {
-      const focusable = Array.from(modal.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])'))
+      const focusable = Array.from(modal.querySelectorAll('button, a[href], input, summary, [tabindex]:not([tabindex="-1"])'))
         .filter((el) => el.offsetParent !== null);
       if (!focusable.length) return;
       const first = focusable[0];
@@ -1639,7 +1634,7 @@ if (localNav) {
   function onKeydown(e) {
     if (e.key === 'Escape') { close(); return; }
     if (e.key === 'Tab') {
-      const focusable = Array.from(modal.querySelectorAll('button, a[href], input, [tabindex]:not([tabindex="-1"])'))
+      const focusable = Array.from(modal.querySelectorAll('button, a[href], input, summary, [tabindex]:not([tabindex="-1"])'))
         .filter((el) => el.offsetParent !== null);
       if (!focusable.length) return;
       const first = focusable[0];

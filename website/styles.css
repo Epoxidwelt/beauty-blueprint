@@ -1497,3 +1497,91 @@ a,button,input,label{touch-action:manipulation;}
 /* Klebende Leisten direkt unter der Kopfleiste (Höhe liefert script.js) */
 .price-tools{top:var(--header-h,90px);}
 .local-nav{top:var(--header-h,90px);}
+
+/* ===========================================================================
+   Gestaltung nach Apple-Prinzipien: eine Schriftstimme, ruhige Flächen, klare Rangfolge
+   =========================================================================== */
+
+/* Eine Schrift für Oberfläche und Zahlen; die Serife bleibt Akzentwörtern und Zitaten vorbehalten */
+.stat-num,.finder-body h3,.finder-treatment-card h4,.map-consent-address{
+  font-family:'Inter',system-ui,-apple-system,sans-serif;font-weight:600;letter-spacing:-0.022em;
+}
+.stat-num{font-size:2.1rem;color:var(--black);}
+.map-consent-address{font-size:1.2rem;}
+
+/* Etiketten in normaler Schreibweise statt gesperrter Großbuchstaben */
+.teaser-card span.teaser-link,.stat-label,.team-card span,.team-role,.showcase-tag,.special-badge,
+.quote-slide cite,.finder-step-label,.finder-eyebrow,.finder-treatment-card .finder-treatment-label,
+.finder-services-title,.fs-tag,.contact-list dt,.social-row a,.link-btn{
+  text-transform:none;letter-spacing:0.002em;
+}
+.stat-label,.team-role,.fs-tag{font-size:0.82rem;letter-spacing:0.008em;}
+.showcase-tag,.finder-step-label,.finder-eyebrow,.finder-services-title,.contact-list dt,
+.finder-treatment-card .finder-treatment-label,.quote-slide cite{font-size:0.875rem;font-weight:600;}
+.special-badge{font-size:0.8rem;letter-spacing:0.008em;}
+
+/* Flächen: weiße Karten ohne Rahmen, Tiefe nur durch Ton und weichen Schatten */
+.stat,.price-group,.special-card,.kontakt-form,.faq-item,.finder-services{
+  border-color:transparent;box-shadow:0 0 0 1px rgba(18,16,14,0.04),0 12px 32px -24px rgba(18,16,14,0.28);
+}
+.stat,.faq-item,.finder-services{border-radius:var(--radius);}
+.stat::before{display:none;}
+/* Was man nicht anklicken kann, hebt sich auch nicht an */
+.stat:hover,.price-group:hover,.special-card:hover{
+  transform:none;border-color:transparent;box-shadow:0 0 0 1px rgba(18,16,14,0.04),0 12px 32px -24px rgba(18,16,14,0.28);
+}
+
+/* gleichmäßiger Abschnittsrhythmus */
+.section{padding-top:clamp(4.5rem,7vw,6.5rem);padding-bottom:clamp(4.5rem,7vw,6.5rem);}
+
+/* Angebote: ein einzelnes Angebot bekommt die ganze Bühne */
+@media (min-width:761px){
+  .specials-grid:has(> .special-card:only-child){grid-template-columns:minmax(0,980px);}
+  .special-card:only-child{flex-direction:row;}
+  .special-card:only-child .special-media{flex:1 1 55%;aspect-ratio:auto;min-height:400px;position:relative;}
+  .special-card:only-child .special-media img{position:absolute;inset:0;}
+  .special-card:only-child .special-body{flex:1 1 45%;justify-content:center;padding:2.8rem;}
+  .special-card:only-child .special-body h3{font-size:clamp(1.7rem,2.6vw,2.2rem);}
+  .special-card:only-child .special-body p{font-size:1.05rem;}
+  .special-card:only-child .special-body .btn{margin-top:0;}
+}
+
+/* Kontakt: Angaben als zusammengehörige Liste */
+.contact-list{gap:0;background:var(--gray-light);border-radius:var(--radius-lg);padding:0.4rem 1.6rem;margin:2.1rem 0 1.2rem;}
+.contact-list > div{padding:1.1rem 0;}
+.contact-list > div + div{border-top:1px solid var(--line);}
+.contact-list dt{color:var(--text-soft);}
+.social-row{gap:0.6rem;}
+.social-row a{
+  font-size:0.95rem;font-weight:500;padding:0.55em 1.1em;border-radius:999px;
+  border:1px solid rgba(18,16,14,0.14);
+}
+
+/* Selbsttest-Ergebnis */
+.finder-modal::-webkit-scrollbar{width:10px;}
+.finder-modal::-webkit-scrollbar-track{margin:22px 0;}
+.finder-modal::-webkit-scrollbar-thumb{background:rgba(18,16,14,0.18);border-radius:10px;border:3px solid transparent;background-clip:padding-box;}
+.finder-result-sub{margin-bottom:1.3rem;}
+.finder-services{border:0;}
+.finder-result-actions{margin-bottom:0.9rem;}
+.finder-result-actions .btn-primary{flex:1 1 100%;}
+.finder-result-actions .btn-ghost{flex:1;}
+.finder-booking-hint{margin:0 auto 1.6rem;}
+.finder-why{text-align:left;padding:1.4rem 0 0.6rem;border-top:1px solid var(--line);margin-bottom:1.2rem;}
+.finder-why h4{font-size:1.05rem;font-weight:600;letter-spacing:-0.012em;margin:0 0 0.6rem;}
+.finder-why .finder-note{display:block;color:var(--text-soft);font-size:0.98rem;margin-bottom:0.6rem;}
+.finder-recap{text-align:center;font-size:0.86rem;color:var(--text-soft);margin:0 auto 0.8rem;max-width:46ch;}
+
+/* Alternativen eingeklappt: der übliche Weg steht zuerst */
+.fs-more{border-top:1px solid var(--line);margin-top:0.8rem;}
+.fs-more summary{
+  cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;
+  padding:0.85rem 0;font-weight:600;font-size:0.95rem;color:var(--wine);
+}
+.fs-more summary::-webkit-details-marker{display:none;}
+.fs-more summary::after{content:'+';font-size:1.35rem;font-weight:400;line-height:1;transition:transform .25s var(--ease);}
+.fs-more[open] summary::after{transform:rotate(45deg);}
+@media (max-width:600px){
+  .finder-result{padding-top:0.9rem;}
+  .finder-services{padding-top:1.1rem;padding-bottom:1rem;margin-bottom:1rem;}
+}
