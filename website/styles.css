@@ -1009,7 +1009,7 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visi
 /* print — used by the "Preisliste drucken / als PDF" button on preise.html;
    browsers turn this into a real PDF via their native print-to-PDF dialog. */
 @media print{
-  .site-header,.progress-bar,.site-footer,.finder-overlay,.finder-teaser,.local-nav,
+  .site-header,.progress-bar,.site-footer,.finder-overlay,.finder-teaser,
   .price-actions,.price-finder-card,.voucher-banner,.start-card,.start-alt,
   .btn{display:none !important;}
   body{background:#fff;color:#000;}
@@ -1056,25 +1056,8 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visi
   .bento-tile,.bento-tile.big{grid-column:auto;min-height:320px;}
 }
 
-/* ---------------------------------------------------------------------------
-   Lokale Navigation auf den Behandlungsseiten (Überblick · Ablauf · Preise …)
-   --------------------------------------------------------------------------- */
-.local-nav{
-  position:sticky;top:96px;z-index:800;
-  background:rgba(255,255,255,0.82);
-  -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
-  border-bottom:1px solid rgba(18,16,14,0.07);
-}
-.local-nav-inner{max-width:1240px;margin:0 auto;padding:0 1.6rem;height:54px;display:flex;align-items:center;gap:1.6rem;}
-.local-nav-title{font-weight:600;font-size:1.05rem;letter-spacing:-0.015em;margin-right:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
-.local-nav .btn{flex:none;}
-.local-nav-links{display:flex;gap:1.6rem;}
-.local-nav-links a{font-size:0.86rem;color:var(--text-soft);white-space:nowrap;transition:color .2s var(--ease);}
-.local-nav-links a:hover,.local-nav-links a.active{color:var(--black);}
-.local-nav-links a.active{font-weight:600;}
-.local-nav .btn{padding:0.42em 1.05em;font-size:0.85rem;}
-.treatment-section[id]{scroll-margin-top:8.4rem;}
-@media (max-width:760px){.local-nav-links{display:none;}}
+/* Sprungziele nicht unter der Kopfleiste verstecken */
+.treatment-section[id]{scroll-margin-top:calc(var(--header-h,90px) + 12px);}
 
 /* ---------------------------------------------------------------------------
    Rundungen: große Karten 28px, kleine Elemente 14px
@@ -1096,7 +1079,6 @@ a.btn:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visi
   .stat{padding:1.4rem 0.6rem;}
 }
 .related-card span{overflow-wrap:anywhere;hyphens:auto;}
-@media (max-width:400px){.local-nav-inner{padding:0 1rem;gap:1rem;}}
 
 /* Stimmen (Startseite) */
 .voices{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-top:3rem;}
@@ -1354,7 +1336,6 @@ h1.reveal.in,h2.reveal.in{filter:blur(0);}
 @media (max-width:600px){
   .brand img{height:84px;}
   .site-header.scrolled .brand img{height:68px;}
-  .local-nav{top:82px;}
 }
 
 /* Männer-Seite: Selbsttest-Band und Abschluss-CTA hell statt zweier schwarzer Blöcke untereinander */
@@ -1472,11 +1453,11 @@ a,button,input,label{touch-action:manipulation;}
   .btn:active,.chip:active,.nav-cta:active,.start-choice:active,.finder-option:active,.way:active,.bento-tile:active,.teaser-card:active,.service-card:active{scale:1;opacity:.75;}
 }
 @media (prefers-reduced-transparency:reduce){
-  .site-header,.site-header.scrolled,.quickbar,.price-tools,.local-nav{background:var(--white);-webkit-backdrop-filter:none;backdrop-filter:none;}
+  .site-header,.site-header.scrolled,.quickbar,.price-tools{background:var(--white);-webkit-backdrop-filter:none;backdrop-filter:none;}
   .finder-overlay{-webkit-backdrop-filter:none;backdrop-filter:none;}
 }
 @media (prefers-contrast:more){
-  .site-header,.site-header.scrolled,.quickbar,.price-tools,.local-nav{background:var(--white);border-bottom:1px solid var(--black);}
+  .site-header,.site-header.scrolled,.quickbar,.price-tools{background:var(--white);border-bottom:1px solid var(--black);}
   .quickbar{border-top:1px solid var(--black);}
   .btn-ghost,.chip{border-color:currentColor;}
   p,.muted{color:var(--black);}
@@ -1485,7 +1466,6 @@ a,button,input,label{touch-action:manipulation;}
 
 /* Klebende Leisten direkt unter der Kopfleiste (Höhe liefert script.js) */
 .price-tools{top:var(--header-h,90px);}
-.local-nav{top:var(--header-h,90px);}
 
 /* ===========================================================================
    Gestaltung nach Apple-Prinzipien: eine Schriftstimme, ruhige Flächen, klare Rangfolge
