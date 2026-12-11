@@ -5064,8 +5064,11 @@
   }
   function bestScanCode(code) {
     var now = Date.now();
-    if (code === SCAN.last && now - SCAN.lastAt < 2500) return;   // gleiche Packung nicht doppelt zählen
-    SCAN.last = code; SCAN.lastAt = now;
+    // Gleiche Packung nicht doppelt zählen: solange der Barcode im Bild bleibt, zählt er nur einmal. Erst wenn er mindestens 1,5 Sekunden nicht erkannt wurde, zählt ein erneuter Scan als weiteres Stück.
+    var sameInView = code === SCAN.last && now - SCAN.lastAt < 1500;
+    SCAN.lastAt = now;
+    if (sameInView) return;
+    SCAN.last = code;
     var p = bestProductByEan(code);
     bestBeep(p && !(BEST.workBrand && p.brand !== BEST.workBrand) ? 'ok' : 'warn');
     if (p && BEST.workBrand && p.brand !== BEST.workBrand) { SCAN.log.unshift({ ok: false, code: code, id: '', name: '', other: p.brand }); bestScanLogRefresh(); bestScanMsg(p.name + ' gehört zu ' + p.brand + ' — bitte in der Bestellung ' + p.brand + ' scannen.'); return; }
@@ -5104,6 +5107,12 @@
       createImageBitmap(file).then(function (bm) { return new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e'] }).detect(bm); })
         .then(function (r) { if (r && r.length) bestScanCode(r[0].rawValue); else viaZx(); }).catch(viaZx);
     } else viaZx();
+  }
+  // Beim Wechsel auf „Scannen“ öffnet sich die Kamera von selbst wieder (bei „Suchen“ ist sie ausgeblendet und gestoppt)
+  function bestScanAutoStart() {
+    setTimeout(function () {
+      if (path[pointer] === 'bestellung' && BEST.tab === 'scan' && !SCAN.running && document.getElementById('bst-video')) bestScanStart();
+    }, 150);
   }
   function bestScanStart() {
     var v = document.getElementById('bst-video'), b = document.getElementById('bst-scanbtn');
@@ -5234,6 +5243,7 @@
   function bestOpenScanAll(mode) {
     bestScanStop(); bestMerge(); BEST.scanAll = true; BEST.brand = null; BEST.group = ''; BEST.category = ''; BEST.search = ''; BEST.favOnly = false; BEST.limit = BEST_CONFIG.pageSize; BEST.tab = mode === 'search' ? 'search' : 'scan'; BEST.pick = null; SCAN.log = [];
     path = ['login', 'kunde-wahl', 'bestellung']; pointer = 2; render();
+    if (BEST.tab === 'scan') bestScanAutoStart();
   }
   function bestHubHtml() {
     var all = bestAllItems();
@@ -5764,6 +5774,7 @@
       BEST.tab = key; BEST.limit = BEST_CONFIG.pageSize; BEST.pick = null;
       if (key === 'wkz') { BEST.brand = 'KLAPP'; BEST.category = ''; BEST.catOpen = false; BEST.favOnly = false; BEST.search = ''; }   // WKZ nur KLAPP, immer zurück zur Rubrikenübersicht
       render();
+      if (key === 'scan') bestScanAutoStart();
     }
     else if (kind === 'best-cat') { BEST.category = (BEST.category === key) ? '' : key; BEST.catOpen = false; BEST.limit = BEST_CONFIG.pageSize; render(); }
     else if (kind === 'best-scan-all') { bestOpenScanAll(); }
