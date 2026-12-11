@@ -4932,7 +4932,16 @@
       else if (q && p.name.toLowerCase().indexOf(q) === -1 && p.articleNumber.toLowerCase().indexOf(q) === -1 && p.ean.indexOf(q) === -1) return false;
       if (BEST.favOnly && !bestIsFav(p.id, counts)) return false;
       return true;
-    }).sort(function (a, b) { return counts ? (counts[b.id] || 0) - (counts[a.id] || 0) : 0; });
+    }).sort(function (a, b) {
+      // Suche über alle Hersteller: Treffer im Produktnamen zuerst (z. B. „cream 50" → 50 ml vor Treffern nur über Art.-Nr./EAN)
+      if (q && BEST.tab === 'search') {
+        var toks = q.split(/\s+/).filter(Boolean);
+        var rank = function (p) { var n = p.name.toLowerCase(); return p.articleNumber.toLowerCase() === q ? 0 : n.indexOf(q) === 0 ? 1 : toks.every(function (t) { return n.indexOf(t) > -1; }) ? 2 : 3; };
+        var d = rank(a) - rank(b); if (d) return d;
+        return a.name.localeCompare(b.name, 'de');
+      }
+      return counts ? (counts[b.id] || 0) - (counts[a.id] || 0) : 0;
+    });
   }
   function bestStepper(kind, id, qty) {
     return '<div class="bst-step"><button aria-label="weniger" onclick="__bb.select(\'' + kind + '\',\'' + id + '\',-1)">−</button>' +
