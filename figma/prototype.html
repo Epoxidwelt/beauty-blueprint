@@ -947,6 +947,10 @@
   .bst-askyes { background: var(--danger) !important; }
   .bst-meta .bst-purposetag, .bst-purposetag { background: var(--text); color: #fff !important; border-radius: 999px; padding: .1rem .55rem; font-size: .75rem; }
   .best-histwrap { margin-bottom: .5rem; } .bst-histmail { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .3rem .4rem 0; font-size: .8rem; color: var(--text-soft); }
+  .bst-footer:empty { display: none; }
+  .bst-cartbrand { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; margin: 1rem 0 0.4rem; padding: 0.6rem 0.8rem; background: var(--beige); border-radius: 10px; font-size: 0.95rem; }
+  .bst-cartrm { display: flex; justify-content: flex-end; margin: -0.2rem 0 0.5rem; }
+  .bst-cartwkz { font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-soft); margin: 0.7rem 0 0.15rem; }
   .bst-hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem; margin-bottom: 1rem; }
   .bst-hubbtn { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: .05rem; text-align: left; font-family: var(--font-body); background: #fff; border: 2px solid var(--border-strong); border-radius: 14px; padding: .5rem 1rem; min-height: 64px; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
   .bst-hubbtn .bn { font-size: 1.1rem; font-weight: 800; color: var(--text); } .bst-hubbtn .bc { font-size: .85rem; font-weight: 600; color: var(--text-soft); font-weight: 700; color: var(--text); }
@@ -4979,8 +4983,9 @@
   }
   function bestListHtml() {
     if (BEST.tab === 'scan') return bestScanHtml();
+    if (BEST.tab === 'cart') return bestCartHtml();
     var wkz = BEST.tab === 'wkz', hintFav = '';
-    if (BEST.tab === 'search' && !BEST.search.trim()) return '<div class="best-msg info">Produktname, Art.-Nr. oder EAN eingeben. Die Auswahl landet automatisch beim passenden Hersteller.</div>';
+    if (BEST.tab === 'search' && !BEST.search.trim()) return '<div class="best-msg info">Produktname, Art.-Nr. oder EAN eingeben. Mit „+“ kommt ein Produkt sofort in die Bestellung des passenden Herstellers; die Menge änderst du im Warenkorb.</div>';
     if (BEST.favOnly) hintFav = '<div class="best-msg info">Favoriten = Produkte, die du regelmäßig bestellst (ab 2 Bestellungen), plus selbst mit ♥ markierte. Häufigste zuerst.</div>';
     if (!wkz && BEST.brand && !BEST.category && !BEST.search && !BEST.favOnly) return '<div class="best-msg info">Produktlinie wählen, dann erscheinen die Produkte.</div>';
     var list = bestFiltered(), t = bestTotals();
@@ -5174,6 +5179,7 @@
   }
   // Fußleiste: oben die Zusammenfassung (Artikelzahl links, Werte rechts), darunter „Speichern" in voller Breite, ganz unten „← Zurück" links und „Weiter →" rechts
   function bestFooterHtml() {
+    if (BEST.scanAll && BEST.tab === 'search') return '';   // Suche: kein Fußbereich, damit Suchfeld und Trefferliste Platz haben (Produkte werden sofort übernommen, Zurück oben links)
     if (BEST.scanAll) {
       var all = BEST.items, n = all.reduce(function (a, i) { return a + i.quantityPaid + i.quantityFree; }, 0);
       var per = BEST_BRANDS.map(function (b) { var c = all.filter(function (i) { return i.product.brand === b; }).reduce(function (a, i) { return a + i.quantityPaid + i.quantityFree; }, 0); return c ? esc(b) : ''; }).filter(Boolean).join(' · ');   // nur die Herstellernamen, ohne Stückzahl
@@ -5239,15 +5245,37 @@
   }
   // Startseite der Bestellung: ein großer Button je Hersteller mit dem Stand der jeweiligen Bestellung
   // Produkte scannen ohne Herstellerwahl: jeder Scan landet automatisch in der Bestellung des passenden Herstellers
-  // mode 'search' = Produktsuche über alle Hersteller, sonst Scannen
+  // ---------- Warenkorb: alles, was gerade in der Bestellung liegt, über alle Hersteller ----------
+  function bestCartCount() {
+    return bestAllItems().reduce(function (s, i) { return s + i.quantityPaid + i.quantityFree; }, 0) + bestAllWkz().reduce(function (s, i) { return s + i.quantity; }, 0);
+  }
+  function bestCartHtml() {
+    var items = BEST.items, wk = BEST.wkzItems;
+    if (!items.length && !wk.length) return '<div class="best-msg info">Der Warenkorb ist leer. Wechsle auf „Suchen“ oder „Scannen“, um Produkte hinzuzufügen.</div>';
+    var out = '<div class="best-msg info">Das liegt aktuell in der Bestellung (auch was Kolleginnen eingetragen haben). Menge mit − und + ändern oder direkt eintippen; bei 0 verschwindet das Produkt. Weitere Produkte über „Suchen“ oder „Scannen“ hinzufügen.</div>';
+    BEST_BRANDS.forEach(function (b) {
+      var its = items.filter(function (i) { return i.product.brand === b; }), ws = wk.filter(function (i) { return i.product.brand === b; });
+      if (!its.length && !ws.length) return;
+      var n = its.reduce(function (s, i) { return s + i.quantityPaid + i.quantityFree; }, 0) + ws.reduce(function (s, i) { return s + i.quantity; }, 0);
+      var sum = bestShowPrices() ? its.reduce(function (s, i) { return s + calculateLineCost(i); }, 0) : 0;
+      out += '<div class="bst-cartbrand"><span><b>' + esc(b) + '</b> · ' + n + ' Artikel' + (bestShowPrices() && sum ? ' · ' + bestMoney(sum) : '') + '</span>' +
+        '<button class="best-chip" onclick="__bb.select(\'best-brand\',\'' + esc(b) + '\')">Zur Bestellung ' + esc(b) + ' →</button></div>';
+      out += bestUniqueProducts(its).map(function (p) {
+        return bestRowHtml(p, false, 0) + '<div class="bst-cartrm"><button class="best-chip" onclick="__bb.select(\'best-cart-rm\',\'' + p.id + '\')">✕ Aus dem Warenkorb entfernen</button></div>';
+      }).join('');
+      if (ws.length) out += '<div class="bst-cartwkz">WKZ-Ware ' + esc(b) + '</div>' + bestUniqueProducts(ws).map(function (p) { return bestRowHtml(p, true, 0); }).join('');
+    });
+    return out;
+  }
+  // mode 'search' = Produktsuche über alle Hersteller, 'cart' = Warenkorb, sonst Scannen
   function bestOpenScanAll(mode) {
-    bestScanStop(); bestMerge(); BEST.scanAll = true; BEST.brand = null; BEST.group = ''; BEST.category = ''; BEST.search = ''; BEST.favOnly = false; BEST.limit = BEST_CONFIG.pageSize; BEST.tab = mode === 'search' ? 'search' : 'scan'; BEST.pick = null; SCAN.log = [];
+    bestScanStop(); bestMerge(); BEST.scanAll = true; BEST.brand = null; BEST.group = ''; BEST.category = ''; BEST.search = ''; BEST.favOnly = false; BEST.limit = BEST_CONFIG.pageSize; BEST.tab = mode === 'search' ? 'search' : (mode === 'cart' ? 'cart' : 'scan'); BEST.pick = null; SCAN.log = [];
     path = ['login', 'kunde-wahl', 'bestellung']; pointer = 2; render();
     if (BEST.tab === 'scan') bestScanAutoStart();
   }
   function bestHubHtml() {
     var all = bestAllItems();
-    return (BEST.flash ? '<div class="best-msg info">' + esc(BEST.flash) + '</div>' : '') + '<button class="best-secondary bst-scanall" onclick="__bb.select(\'best-search-all\')">🔍 Produkt suchen <small>— nach Name, Art.-Nr. oder EAN</small></button>' + '<button class="best-secondary bst-scanall" onclick="__bb.select(\'best-scan-all\')">📷 Produkte scannen <small>— wird automatisch dem passenden Hersteller zugeordnet</small></button>' + '<div class="best-h2">Offene Bestellungen</div><div class="bst-hub">' +
+    return (BEST.flash ? '<div class="best-msg info">' + esc(BEST.flash) + '</div>' : '') + '<button class="best-primary bst-scanall" style="margin-bottom:.5rem" onclick="__bb.select(\'best-cart-all\')">🛒 Warenkorb ansehen <small>— ' + bestCartCount() + ' Artikel · Mengen prüfen und ändern</small></button><button class="best-secondary bst-scanall" onclick="__bb.select(\'best-search-all\')">🔍 Produkt suchen <small>— nach Name, Art.-Nr. oder EAN</small></button>' + '<button class="best-secondary bst-scanall" onclick="__bb.select(\'best-scan-all\')">📷 Produkte scannen <small>— wird automatisch dem passenden Hersteller zugeordnet</small></button>' + '<div class="best-h2">Offene Bestellungen</div><div class="bst-hub">' +
       BEST_BRANDS.map(function (b) {
         var its = all.filter(function (i) { return i.product.brand === b; });
         var n = its.reduce(function (a, i) { return a + i.quantityPaid + i.quantityFree; }, 0), ks = Object.keys(bestContributors(its));
@@ -5258,9 +5286,9 @@
   function bestAllViewHtml() {
     var search = BEST.tab === 'search';
     var btn = function (key, label) { return '<button class="best-chip' + (BEST.tab === key ? ' on' : '') + '" onclick="__bb.select(\'best-tab\',\'' + key + '\')">' + label + '</button>'; };
-    return '<div class="best-filters">' + btn('search', '🔍 Suchen') + btn('scan', '📷 Scannen') + '</div>' +
+    return '<div class="best-filters">' + btn('search', '🔍 Suchen') + btn('scan', '📷 Scannen') + '<button id="bst-cartchip" class="best-chip' + (BEST.tab === 'cart' ? ' on' : '') + '" onclick="__bb.select(\'best-tab\',\'cart\')">🛒 Warenkorb (' + bestCartCount() + ')</button></div>' +
       (!search ? '' : '<div class="best-filters"><input class="best-search" id="bst-allsearch" style="flex:1;min-width:10rem;width:auto;min-height:48px;padding:.6rem 1rem" type="search" value="' + esc(BEST.search) + '" placeholder="Produkt / Art.-Nr. / EAN suchen" oninput="__bb.bestInput(\'search\',this.value)" autocomplete="off" /></div>') +
-      '<div id="best-collective"></div><div id="best-bar"></div><div id="best-list">' + (search ? bestListHtml() : bestScanHtml()) + '</div>';
+      '<div id="best-collective"></div><div id="best-bar"></div><div id="best-list">' + (BEST.tab === 'scan' ? bestScanHtml() : bestListHtml()) + '</div>';
   }
   function renderBestMain() {
     bestEnsureBesteller();
@@ -5281,7 +5309,7 @@
       flashDone(); return;
     }
     if (!BEST.workBrand) { screenWrap('dezent', 0, contextLabel(), '<div class="best-wrap">' + bestMainTabs('bestellung') + bestHubHtml() + hist + '</div>'); flashDone(); return; }
-    var body = '<div class="best-wrap">' + bestMainTabs('bestellung') + bestWhoChips() + bestEditBanner() + '<div class="bst-workhead"><button class="best-secondary" onclick="__bb.select(\'best-hub\')">← Hersteller</button><b>' + esc(BEST.workBrand) + '</b></div><div id="best-collective">' + bestCollectiveBanner() + '</div>' + bestTabsHtml() +
+    var body = '<div class="best-wrap">' + bestMainTabs('bestellung') + bestWhoChips() + bestEditBanner() + '<div class="bst-workhead"><button class="best-secondary" onclick="__bb.select(\'best-hub\')">← Hersteller</button><b>' + esc(BEST.workBrand) + '</b><button class="best-chip" style="margin-left:auto" onclick="__bb.select(\'best-cart-all\')">🛒 Warenkorb (' + bestCartCount() + ')</button></div><div id="best-collective">' + bestCollectiveBanner() + '</div>' + bestTabsHtml() +
       '<div id="best-bar">' + bestBarHtml() + '</div>' + bestFiltersHtml() +
       '<div id="best-list">' + bestListHtml() + '</div>' + hist +
       '<div class="bst-footer" id="best-footer">' + bestFooterHtml() + '</div></div>';
@@ -5290,6 +5318,7 @@
   }
   function bestRefresh() {
     if (path[pointer] !== 'bestellung') return render();
+    var cc = document.getElementById('bst-cartchip'); if (cc) cc.textContent = '🛒 Warenkorb (' + bestCartCount() + ')';
     var a = document.getElementById('best-list'), b = document.getElementById('best-bar'), c = document.getElementById('best-footer');
     if (!a || !b || !c) return render();
     var cb = document.getElementById('best-collective'); if (cb) cb.innerHTML = bestCollectiveBanner();
@@ -5778,6 +5807,12 @@
     }
     else if (kind === 'best-cat') { BEST.category = (BEST.category === key) ? '' : key; BEST.catOpen = false; BEST.limit = BEST_CONFIG.pageSize; render(); }
     else if (kind === 'best-scan-all') { bestOpenScanAll(); }
+    else if (kind === 'best-cart-all') { bestOpenScanAll('cart'); }
+    else if (kind === 'best-cart-rm') {   // Produkt mit allen Zeilen (Verkauf/Tester/Kabine, WKZ) aus dem Warenkorb nehmen
+      BEST.items = BEST.items.filter(function (i) { return i.productId !== key; });
+      BEST.wkzItems = BEST.wkzItems.filter(function (i) { return i.productId !== key; });
+      BEST.wkzOverrunConfirmed = 0; bestPersist(); bestRefresh();
+    }
     else if (kind === 'best-search-all') { bestOpenScanAll('search'); var si = document.getElementById('bst-allsearch'); if (si) si.focus(); }
     else if (kind === 'best-brand') { bestEnterBrand(key); }
     else if (kind === 'best-hub') { bestLeaveBrand(); render(); }
